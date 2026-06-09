@@ -1,0 +1,216 @@
+[
+  {
+    "name": "user",
+    "fields": [
+      {
+        "name": "name",
+        "type": "text",
+        "description": "Full name of the user",
+        "options": null
+      },
+      {
+        "name": "email",
+        "type": "text",
+        "description": "Email address for login",
+        "options": null
+      },
+      {
+        "name": "password",
+        "type": "text",
+        "description": "Password for login (demo purpose)",
+        "options": null
+      },
+      {
+        "name": "role",
+        "type": "text",
+        "description": "User role: Admin, HR, IT_Manager, Sales_Manager, Employee",
+        "options": [
+          "Admin",
+          "HR",
+          "IT_Manager",
+          "Sales_Manager",
+          "Employee"
+        ]
+      },
+      {
+        "name": "department",
+        "type": "text",
+        "description": "Department the user belongs to",
+        "options": [
+          "IT",
+          "Sales",
+          "HR",
+          "Management"
+        ]
+      },
+      {
+        "name": "avatar",
+        "type": "text",
+        "description": "Avatar URL",
+        "options": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "description": "Current online status",
+        "options": [
+          "Online",
+          "Away",
+          "Offline",
+          "Busy"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "task",
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "description": "Task title",
+        "options": null
+      },
+      {
+        "name": "description",
+        "type": "rich_text",
+        "description": "Detailed task description",
+        "options": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "description": "Current status of the task",
+        "options": [
+          "Todo",
+          "In Progress",
+          "Review",
+          "Done"
+        ]
+      },
+      {
+        "name": "priority",
+        "type": "text",
+        "description": "Priority level",
+        "options": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ]
+      },
+      {
+        "name": "assigneeEmail",
+        "type": "text",
+        "description": "Email of the assigned user",
+        "options": null
+      },
+      {
+        "name": "department",
+        "type": "text",
+        "description": "Department this task belongs to",
+        "options": null
+      },
+      {
+        "name": "dueDate",
+        "type": "datetime",
+        "description": "Due date for the task",
+        "options": null
+      }
+    ]
+  },
+  {
+    "name": "meeting",
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "description": "Meeting title",
+        "options": null
+      },
+      {
+        "name": "startTime",
+        "type": "datetime",
+        "description": "Start time",
+        "options": null
+      },
+      {
+        "name": "endTime",
+        "type": "datetime",
+        "description": "End time",
+        "options": null
+      },
+      {
+        "name": "hostEmail",
+        "type": "text",
+        "description": "Email of the meeting host",
+        "options": null
+      },
+      {
+        "name": "type",
+        "type": "text",
+        "description": "Type of meeting",
+        "options": [
+          "Video",
+          "Voice",
+          "In-Person"
+        ]
+      },
+      {
+        "name": "participants",
+        "type": "array",
+        "description": "List of participant emails",
+        "options": null
+      }
+    ]
+  },
+  {
+    "name": "leave_request",
+    "fields": [
+      {
+        "name": "requesterEmail",
+        "type": "text",
+        "description": "Email of the requester",
+        "options": null
+      },
+      {
+        "name": "type",
+        "type": "text",
+        "description": "Type of leave",
+        "options": [
+          "Vacation",
+          "Sick",
+          "Personal"
+        ]
+      },
+      {
+        "name": "startDate",
+        "type": "datetime",
+        "description": "Start date of leave",
+        "options": null
+      },
+      {
+        "name": "endDate",
+        "type": "datetime",
+        "description": "End date of leave",
+        "options": null
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "description": "Reason for leave",
+        "options": null
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "description": "Approval status",
+        "options": [
+          "Pending",
+          "Approved",
+          "Rejected"
+        ]
+      }
+    ]
+  }
+]

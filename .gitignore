@@ -1,0 +1,17 @@
+# Environment & secrets — NEVER commit these
+.env
+.env.local
+.env.production
+
+# Uploads (user files)
+uploads/documents/*
+!uploads/documents/.gitkeep
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log

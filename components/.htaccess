@@ -1,0 +1,21 @@
+# Protect internal include files from direct browser access
+# InfinityFree compatible - only block specific files
+<Files "sidebar_component.php">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files "_sidebar.php">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files "Header.php">
+    Order allow,deny
+    Deny from all
+</Files>
+<Files "Sidebar.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Prevent directory listing
+Options -Indexes

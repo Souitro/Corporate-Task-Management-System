@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Souitro — Corporate TMS</title>
+    <meta name="description" content="Secure login for the Enterprise Unified Platform">
+    <link rel="icon" type="image/png" href="components/img/icon.png">
+
+    <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:        #0a0f1e;
+            --ink-soft:   #4a5162;
+            --ink-muted:  #8a91a3;
+            --accent:     #1a56ff;
+            --accent-dim: rgba(26,86,255,.12);
+            --surface:    #ffffff;
+            --border:     #e4e7ef;
+            --danger-bg:  #fff0f0;
+            --danger:     #c0392b;
+            --success-bg: #f0faf4;
+            --success:    #1a7f4b;
+            --radius:     12px;
+            --shadow:     0 4px 24px rgba(10,15,30,.08);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Layout ───────────────────────────────────────── */
+        .page {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Left panel ───────────────────────────────────── */
+        .panel-left {
+            display: none;
+            position: relative;
+            width: 52%;
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            .panel-left { display: flex; flex-direction: column; }
+        }
+
+        .panel-left__bg {
+            position: absolute; inset: 0;
+            background: url('components/img/background.png') center/cover no-repeat;
+        }
+
+        /* Gradient overlay — dark at bottom, semi at top */
+        .panel-left__overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                160deg,
+                rgba(10,15,30,.18) 0%,
+                rgba(10,15,30,.55) 55%,
+                rgba(10,15,30,.88) 100%
+            );
+        }
+
+        /* Subtle grid texture on top */
+        .panel-left__grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        .panel-left__content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 3.5rem;
+            height: 100%;
+        }
+
+        .panel-left__tag {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 99px;
+            padding: .3rem .85rem;
+            font-size: .75rem;
+            font-weight: 500;
+            color: rgba(255,255,255,.85);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 1.4rem;
+            backdrop-filter: blur(8px);
+            width: fit-content;
+        }
+
+        .panel-left__tag span {
+            width: 6px; height: 6px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: .6; transform: scale(.8); }
+        }
+
+        .panel-left__heading {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 3.2vw, 3rem);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        .panel-left__heading em {
+            font-style: normal;
+            color: rgba(255,255,255,.55);
+        }
+
+        .panel-left__sub {
+            font-size: .95rem;
+            font-weight: 300;
+            color: rgba(255,255,255,.7);
+            line-height: 1.7;
+            max-width: 360px;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Feature pills */
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+        }
+
+        .feature-pill {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 99px;
+            padding: .4rem .9rem;
+            font-size: .78rem;
+            color: rgba(255,255,255,.8);
+            backdrop-filter: blur(6px);
+        }
+
+        .feature-pill i { font-size: .7rem; color: rgba(255,255,255,.55); }
+
+        /* ── Right panel ──────────────────────────────────── */
+        .panel-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--surface);
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 22rem;
+        }
+
+        /* Logo */
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: 2.25rem;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeUp .5s ease forwards;
+        }
+
+        .logo-img {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid var(--border);
+        }
+
+        .logo-text {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .logo-text small {
+            display: block;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .7rem;
+            font-weight: 400;
+            color: var(--ink-muted);
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* Heading */
+        .form-heading {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: .35rem;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeUp .5s .08s ease forwards;
+        }
+
+        .form-sub {
+            font-size: .875rem;
+            color: var(--ink-muted);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeUp .5s .14s ease forwards;
+        }
+
+        /* Alerts */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: .6rem;
+            padding: .75rem 1rem;
+            border-radius: var(--radius);
+            font-size: .84rem;
+            line-height: 1.5;
+            margin-bottom: 1.25rem;
+        }
+
+        .alert--error   { background: var(--danger-bg);  color: var(--danger);  border: 1px solid #f5c6c6; }
+        .alert--success { background: var(--success-bg); color: var(--success); border: 1px solid #a7d7bb; }
+        .alert i { margin-top: 2px; flex-shrink: 0; }
+
+        /* Form fields */
+        .field {
+            margin-bottom: 1.1rem;
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        .field:nth-child(1) { animation: fadeUp .45s .2s ease forwards; }
+        .field:nth-child(2) { animation: fadeUp .45s .28s ease forwards; }
+        .field:nth-child(3) { animation: fadeUp .45s .36s ease forwards; }
+
+        .field label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--ink-soft);
+            margin-bottom: .4rem;
+            letter-spacing: .02em;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: .875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: .8rem;
+            pointer-events: none;
+        }
+
+        .input-wrap input,
+        .input-wrap select {
+            width: 100%;
+            padding: .72rem 1rem .72rem 2.5rem;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .9rem;
+            color: var(--ink);
+            background: #fafbfc;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .input-wrap input:focus,
+        .input-wrap select:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .input-wrap input::placeholder { color: var(--ink-muted); }
+
+        /* Password toggle */
+        .pw-toggle {
+            position: absolute;
+            right: .875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--ink-muted);
+            font-size: .85rem;
+            padding: .25rem;
+            transition: color .15s;
+        }
+        .pw-toggle:hover { color: var(--ink); }
+
+        /* Select arrow */
+        .select-arrow {
+            position: absolute;
+            right: .875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: .7rem;
+            pointer-events: none;
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            padding: .8rem;
+            background: var(--ink);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .93rem;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            margin-top: .5rem;
+            transition: background .2s, transform .1s, box-shadow .2s;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: fadeUp .45s .44s ease forwards;
+        }
+
+        .btn-submit:hover  {
+            background: #1a2540;
+            box-shadow: 0 6px 18px rgba(10,15,30,.18);
+        }
+        .btn-submit:active { transform: scale(.975); }
+
+        .btn-submit .spinner {
+            display: none;
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+
+        .btn-submit.loading .btn-label { display: none; }
+        .btn-submit.loading .spinner   { display: block; }
+
+        @keyframes spin    { to { transform: rotate(360deg); } }
+
+        /* Footer */
+        .form-footer {
+            text-align: center;
+            font-size: .75rem;
+            color: var(--ink-muted);
+            margin-top: 1.75rem;
+            opacity: 0;
+            animation: fadeUp .45s .52s ease forwards;
+        }
+
+        .form-footer a {
+            color: var(--ink-soft);
+            font-weight: 500;
+            text-decoration: none;
+            border-bottom: 1px solid var(--border);
+            transition: color .15s, border-color .15s;
+        }
+
+        .form-footer a:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin: 1.5rem 0;
+            opacity: 0;
+            animation: fadeUp .45s .4s ease forwards;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider span {
+            font-size: .7rem;
+            color: var(--ink-muted);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- ── Left panel ── -->
+    <div class="panel-left" id="leftPanel" aria-hidden="true">
+        <div class="panel-left__bg"></div>
+        <div class="panel-left__overlay"></div>
+        <div class="panel-left__grid"></div>
+        <div class="panel-left__content">
+            <div class="panel-left__tag">
+                <span></span> System online
+            </div>
+            <h1 class="panel-left__heading">
+                Enterprise One<br><em>Unified Platform</em>
+            </h1>
+            <p class="panel-left__sub">
+                Manage tasks, meetings, leave, and team communications
+                from one secure workspace.
+            </p>
+            <div class="features">
+                <div class="feature-pill"><i class="fas fa-check-circle"></i> Task Management</div>
+                <div class="feature-pill"><i class="fas fa-check-circle"></i> HR &amp; Leave</div>
+                <div class="feature-pill"><i class="fas fa-check-circle"></i> Meetings</div>
+                <div class="feature-pill"><i class="fas fa-check-circle"></i> Team Chat</div>
+                <div class="feature-pill"><i class="fas fa-check-circle"></i> Documents</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right panel ── -->
+    <div class="panel-right">
+        <div class="form-card">
+
+            <!-- Logo -->
+            <div class="logo-wrap">
+                <img src="components/img/icon.png"
+                     alt="Souitro logo"
+                     class="logo-img"
+                     loading="eager">
+                <div class="logo-text">
+                    Souitro
+                    <small>Corporate TMS</small>
+                </div>
+            </div>
+
+            <h1 class="form-heading">Sign in</h1>
+            <p class="form-sub">Enter your details to access the platform.</p>
+
+            <!-- Error / success alerts injected by PHP redirect -->
+            <div id="alert-area"></div>
+
+            <!-- Form posts to login.php -->
+            <form id="loginForm" method="POST" action="login.php" novalidate>
+
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input id="email"
+                               type="email"
+                               name="email"
+                               placeholder="name@company.com"
+                               autocomplete="email"
+                               required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="department">Department</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-building input-icon"></i>
+                        <select id="department" name="department" required>
+                            <option value="" disabled selected>Select department</option>
+                            <option value="Admin">Admin</option>
+                            <option value="HR">HR</option>
+                            <option value="IT">IT</option>
+                            <option value="Sales">Sales</option>
+                        </select>
+                        <i class="fas fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input id="password"
+                               type="password"
+                               name="password"
+                               placeholder="••••••••"
+                               autocomplete="current-password"
+                               required>
+                        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Toggle password">
+                            <i class="fas fa-eye" id="pwIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn" name="login">
+                    <span class="btn-label">Sign in &nbsp;<i class="fas fa-arrow-right" style="font-size:.8rem;"></i></span>
+                    <span class="spinner"></span>
+                </button>
+            </form>
+
+            <div class="form-footer">
+                Having trouble? <a href="mailto:support@corp.com">Contact IT Support</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Read error/success from URL query string (set by login.php redirect) ──
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const error  = params.get('error');
+        const msg    = params.get('message');
+        const area   = document.getElementById('alert-area');
+
+        if (error) {
+            area.innerHTML = `
+                <div class="alert alert--error" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>${escHtml(error)}</span>
+                </div>`;
+        }
+        if (msg) {
+            area.innerHTML = `
+                <div class="alert alert--success" role="alert">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${escHtml(msg)}</span>
+                </div>`;
+        }
+
+        // Clean URL without reload
+        if (error || msg) {
+            history.replaceState(null, '', window.location.pathname);
+        }
+    })();
+
+    function escHtml(str) {
+        return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ── Password visibility toggle ──
+    document.getElementById('pwToggle').addEventListener('click', function () {
+        const input = document.getElementById('password');
+        const icon  = document.getElementById('pwIcon');
+        const show  = input.type === 'password';
+        input.type  = show ? 'text' : 'password';
+        icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+    });
+
+    // ── Show spinner on submit ──
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+        const email    = document.getElementById('email').value.trim();
+        const dept     = document.getElementById('department').value;
+        const password = document.getElementById('password').value;
+        const area     = document.getElementById('alert-area');
+
+        // Client-side validation
+        if (!email || !dept || !password) {
+            e.preventDefault();
+            area.innerHTML = `
+                <div class="alert alert--error" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Please fill in all fields before signing in.</span>
+                </div>`;
+            return;
+        }
+
+        document.getElementById('submitBtn').classList.add('loading');
+    });
+</script>
+</body>
+</html>
